@@ -39,6 +39,8 @@ export type Settings = {
   hero: MediaItem | null;
   portrait: MediaItem | null;
   mediakit: string;
+  /** Ids of the site's own videos/photos (lib/local-media.json) hidden from the portfolio. */
+  hiddenMedia?: string[];
 };
 
 export const TYPES: Record<ContentType, string> = {

@@ -20,6 +20,7 @@ export default function AdminNav() {
       </div>
       <div className="tabs">
         {tab('/admin', 'Content')}
+        {tab('/admin/portfolio', 'Portfolio media')}
         {tab('/admin/settings', 'Site settings')}
         {tab('/admin/clients', 'Client links')}
       </div>

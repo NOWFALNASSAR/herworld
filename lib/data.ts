@@ -5,9 +5,10 @@ import { LOCAL_HERO, LOCAL_ITEMS, LOCAL_PORTRAIT } from './localMedia';
 import { isOldCloudinary } from './utils';
 
 /** Drop items whose only media sits on the closed Cloudinary account, then add the site's own videos. */
-function withLocal(items: Item[], tag?: string): Item[] {
+function withLocal(items: Item[], tag: string | undefined, hidden: string[]): Item[] {
   const alive = items.filter((i) => !i.media.length || i.media.some((m) => !isOldCloudinary(m.url)));
-  const local = tag ? LOCAL_ITEMS.filter((i) => i.tags.includes(tag)) : LOCAL_ITEMS;
+  const shown = LOCAL_ITEMS.filter((i) => !hidden.includes(i.id.replace(/^local-/, '')));
+  const local = tag ? shown.filter((i) => i.tags.includes(tag)) : shown;
   return [...alive, ...local].sort((a, b) => b.published_at.localeCompare(a.published_at));
 }
 
@@ -29,7 +30,8 @@ export async function getSettings(): Promise<Settings> {
 }
 
 export async function getItems(opts: { tag?: string } = {}): Promise<Item[]> {
-  if (!configured()) return withLocal([], opts.tag);
+  if (!configured()) return withLocal([], opts.tag, []);
+  const hidden = (await getSettings()).hiddenMedia ?? [];
   let q = publicClient()
     .from('content')
     .select('*')
@@ -39,12 +41,12 @@ export async function getItems(opts: { tag?: string } = {}): Promise<Item[]> {
   if (opts.tag) q = q.contains('tags', [opts.tag]);
   const { data, error } = await q;
   if (error) console.error(error.message);
-  return withLocal((data ?? []) as Item[], opts.tag);
+  return withLocal((data ?? []) as Item[], opts.tag, hidden);
 }
 
 export async function getItem(slug: string): Promise<Item | null> {
   const local = LOCAL_ITEMS.find((i) => i.slug === slug);
-  if (local) return local;
+  if (local) return ((await getSettings()).hiddenMedia ?? []).includes(local.id.replace(/^local-/, '')) ? null : local;
   if (!configured()) return null;
   const { data } = await publicClient().from('content').select('*').eq('slug', slug).eq('status', 'published').maybeSingle();
   return (data as Item) ?? null;
