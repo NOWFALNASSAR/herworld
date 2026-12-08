@@ -53,4 +53,4 @@ export const TYPES: Record<ContentType, string> = {
   bts: 'Behind the scenes',
   acting: 'Acting',
 };
-export const TAGS = ['fashion', 'beauty', 'jewellery', 'lifestyle', 'product', 'travel', 'saree', 'western'];
+export const TAGS = ['textile', 'fashion', 'beauty', 'jewellery', 'lifestyle', 'product', 'travel', 'saree', 'western'];

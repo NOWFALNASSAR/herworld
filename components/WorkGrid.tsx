@@ -7,14 +7,15 @@ import { cover, isWork } from '@/lib/utils';
 import Media from './Media';
 
 const TABS: [string, string][] = [
-  ['all', 'All work'], ['brand', 'Brand collaborations'], ['fashion', 'Fashion & modeling'],
+  ['all', 'All work'], ['textile', 'Textile & stores'], ['brand', 'Brand collaborations'], ['fashion', 'Fashion & modeling'],
   ['reels', 'Reels & social'], ['vlogs', 'Vlogs'], ['self', 'Self created'],
 ];
-const FASHION = ['fashion', 'saree', 'western', 'jewellery', 'beauty'];
+const FASHION = ['fashion', 'textile', 'saree', 'western', 'jewellery', 'beauty'];
 
 function match(i: Item, tab: string) {
   if (!isWork(i)) return false;
   switch (tab) {
+    case 'textile': return i.tags.includes('textile') || i.tags.includes('saree');
     case 'brand': return !!i.brand;
     case 'fashion': return i.type === 'photo' || i.tags.some((t) => FASHION.includes(t));
     case 'reels': return i.type === 'reel' || i.type === 'video';
